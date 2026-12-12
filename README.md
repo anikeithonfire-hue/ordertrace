@@ -18,7 +18,7 @@ python train.py
 python plot.py
 ```
 
-For a single constant-speed recording, use `python predict.py --csv sample.csv --rpm 1450`. Supply exactly 4,096 finite values in a single column without a header, sampled at 2,048 Hz. Amplitudes must match the synthetic scale. The parser accepts 600–3,000 rpm, while the benchmark covers a narrower range.
+For a single constant-speed recording, use `python predict.py --csv sample.csv --rpm 1450`. Supply exactly 4,096 finite values in a single column without a header, sampled at 2,048 Hz. The loader checks the column shape. A constant recording used to get a nominal score near 1.0 even with a disconnected sensor simulated by all zeros. Inference now rejects any flat recording before computing a spectrum. This check cannot detect every type of sensor failure. Amplitudes must match the synthetic scale. The parser accepts 600–3,000 rpm, while the benchmark covers a narrower range.
 
 ## Results
 

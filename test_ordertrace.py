@@ -1,9 +1,10 @@
 import json
 import unittest
+from io import StringIO
 from pathlib import Path
 
 import numpy as np
-from predict import predict
+from predict import load_recording, predict
 from signals import FS, N, dataset, features
 from sklearn.metrics import confusion_matrix
 
@@ -34,6 +35,22 @@ class OrderTests(unittest.TestCase):
             confusion_matrix(y, scores.argmax(1)).tolist(),
             report["Order / MLP"]["Higher speed"]["matrix"],
         )
+
+    def test_flat_recordings_cannot_be_reported_as_nominal(self):
+        for level in (0, 1.2, -8):
+            with self.assertRaisesRegex(ValueError, "Flat signal"):
+                predict(np.full(N, level), 1200)
+        mixed = np.vstack([np.arange(N), np.zeros(N)])
+        with self.assertRaisesRegex(ValueError, "Flat signal"):
+            predict(mixed, [1200, 1300])
+
+    def test_csv_sample_orientation(self):
+        values = [str(i) for i in range(N)]
+        np.testing.assert_array_equal(
+            load_recording(StringIO("\n".join(values))), np.arange(N)
+        )
+        with self.assertRaisesRegex(ValueError, "one column"):
+            load_recording(StringIO(",".join(values)))
 
     def test_dc_offset(self):
         x = np.random.default_rng(4).normal(size=N)

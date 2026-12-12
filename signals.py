@@ -60,6 +60,8 @@ def features(waves, rpm, normalize=True):
     speeds = np.atleast_1d(np.asarray(rpm, dtype=float))
     if x.shape != (len(speeds), N) or not np.isfinite(x).all():
         raise ValueError(f"Expected one finite {N}-sample waveform per RPM")
+    if np.any(np.all(x == x[:, :1], axis=1)):
+        raise ValueError("Flat signal: each recording must contain varying samples")
     if not np.isfinite(speeds).all() or np.any((speeds < 600) | (speeds > 3000)):
         raise ValueError("Expected RPM in [600, 3000]")
     window = np.hanning(N)
