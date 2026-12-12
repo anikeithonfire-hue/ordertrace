@@ -5,7 +5,15 @@ import json
 from pathlib import Path
 
 import numpy as np
-from signals import LABELS, features, simulate
+from signals import LABELS, N, features, simulate
+
+
+def load_recording(source):
+    """Preserve row and column dimensions before accepting the sample vector."""
+    data = np.loadtxt(source, delimiter=",", ndmin=2, comments=None)
+    if data.shape != (N, 1):
+        raise ValueError(f"expected {N} rows and one column, got {data.shape}")
+    return data[:, 0]
 
 
 def predict(wave, rpm, model=None):
@@ -29,12 +37,15 @@ if __name__ == "__main__":
     )
     parser.add_argument("--rpm", type=float, required=True)
     args = parser.parse_args()
-    wave = (
-        np.loadtxt(args.csv, delimiter=",")
-        if args.csv
-        else simulate(np.random.default_rng(21), args.rpm, LABELS.index(args.demo))
-    )
-    scores = predict(wave, args.rpm)[0]
+    try:
+        wave = (
+            load_recording(args.csv)
+            if args.csv
+            else simulate(np.random.default_rng(21), args.rpm, LABELS.index(args.demo))
+        )
+        scores = predict(wave, args.rpm)[0]
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
     for label, score in zip(LABELS, scores):
         print(f"{label:20s} {score:.4f}")
     print(
